@@ -57,6 +57,8 @@ import requests as http_requests
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
+from gemini_client import GeminiConfigError, get_client
+
 load_dotenv()
 
 # ---------------------------------------------------------------------------
@@ -94,21 +96,21 @@ MAX_RETRIES = 6
 # claude_code: uses Claude Code CLI (subscription); low concurrency (subprocess per call).
 ENGINE_WORKERS = {
     "chatgpt": 8,     # GPT-4o: ~500 RPM on most tiers
-    "gemini": 8,      # Gemini 2.5 Flash: high RPM
+    "gemini": 8,      # Gemini Flash: high RPM
     "claude": 4,      # Claude Sonnet: ~50 RPM
     "claude_code": 2, # Claude Code CLI (subscription); subprocess-bound
     "perplexity": 4,  # Sonar: ~50 RPM
 }
-SCORER_WORKERS = 10  # Gemini 2.0 Flash for scoring: very high RPM
+SCORER_WORKERS = 10  # Gemini Flash-Lite for scoring: very high RPM
 
 # Flagship models so mention rates reflect normal user experience (with optional search)
 # Claude: default is Haiku 4.5 (cheaper, supports web_search_20250305). Override with
 # CLAUDE_MODEL=claude-sonnet-4-20250514 for Sonnet 4.
 CHATGPT_MODEL = "gpt-4o"
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemini-3.5-flash"
 CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-haiku-4-5-20251001")
 PERPLEXITY_MODEL = "sonar"
-SCORER_MODEL = "gemini-2.0-flash"
+SCORER_MODEL = "gemini-3.1-flash-lite"
 
 CLARITY_API_URL = "https://www.clarity.ms/export-data/api/v1/project-live-insights"
 
@@ -1119,12 +1121,11 @@ def build_clients(engines: list[str]) -> dict:
             clients["chatgpt"] = openai.OpenAI(api_key=api_key)
 
     if "gemini" in engines:
-        api_key = os.getenv("GEMINI_API_KEY")
-        if not api_key:
-            log.warning("GEMINI_API_KEY not set — skipping Gemini")
+        try:
+            clients["gemini"] = get_client()
+        except GeminiConfigError as error:
+            log.warning("Skipping Gemini: %s", error)
             skipped.append("gemini")
-        else:
-            clients["gemini"] = genai.Client(api_key=api_key)  # type: ignore
 
     if "claude" in engines:
         # Prefer subscription key (CLAUDE_API_KEY) over pay-as-you-go (ANTHROPIC_API_KEY)
@@ -1169,11 +1170,11 @@ def build_clients(engines: list[str]) -> dict:
 
 
 def build_scorer() -> genai.Client:  # type: ignore
-    api_key = os.getenv("GEMINI_API_KEY")
-    if not api_key:
-        log.error("GEMINI_API_KEY not set — cannot run scorer")
+    try:
+        return get_client()
+    except GeminiConfigError as error:
+        log.error("Cannot run scorer: %s", error)
         sys.exit(1)
-    return genai.Client(api_key=api_key)  # type: ignore
 
 
 def _process_single_task(

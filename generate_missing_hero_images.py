@@ -6,7 +6,7 @@ Finds all *.json in generated_content/ where hero_image.local_path is empty
 but image_prompt is set, calls Gemini to generate the image, saves the PNG,
 and updates the JSON so the Prismic uploader can use it.
 
-Run from seo/ with GEMINI_API_KEY set:
+Run from seo/ with Vertex AI set up (see README.md):
   python generate_missing_hero_images.py
   python generate_missing_hero_images.py --dry-run   # list only, no API calls
 """
@@ -74,14 +74,12 @@ def main() -> None:
         print("Dry run: not generating images. Run without --dry-run to generate.")
         return
 
-    if not os.getenv("GEMINI_API_KEY"):
-        print("❌ GEMINI_API_KEY not set. Add to .env or export.")
-        sys.exit(1)
-
+    from gemini_client import GeminiConfigError
     from seo_content_generator import SEOContentGenerator
-    generator = SEOContentGenerator()
-    if generator.gemini_image_client is None:
-        print("❌ Gemini image client not available. Install google-genai and set GEMINI_API_KEY.")
+    try:
+        generator = SEOContentGenerator()
+    except GeminiConfigError as error:
+        print(f"❌ {error}")
         sys.exit(1)
 
     to_run = missing if args.limit <= 0 else missing[: args.limit]

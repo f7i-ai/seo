@@ -65,7 +65,6 @@ class AgentConfig:
     notification_recipients: Optional[List[str]] = None
 
     # API Keys (loaded from environment)
-    gemini_api_key: str = ""
     openai_api_key: str = ""
 
 
@@ -126,6 +125,8 @@ class BackgroundAgent:
             try:
                 with open(self.config_path, 'r') as f:
                     config_data = yaml.safe_load(f)
+                # Older config files still have this; Gemini no longer uses a key from here.
+                config_data.pop('gemini_api_key', None)
                 config = AgentConfig(**config_data)
                 return config
             except Exception as e:
@@ -133,7 +134,6 @@ class BackgroundAgent:
 
         # Create default config
         config = AgentConfig()
-        config.gemini_api_key = os.getenv('GEMINI_API_KEY', '')
         config.openai_api_key = os.getenv('OPENAI_API_KEY', '')
 
         # Save default config

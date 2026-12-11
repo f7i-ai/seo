@@ -13,6 +13,7 @@ from urllib.parse import urlparse
 import os
 from dotenv import load_dotenv
 from google import genai  # type: ignore
+from gemini_client import get_client
 import openai
 from bs4 import BeautifulSoup
 from pydantic import BaseModel, Field, field_validator, model_validator, ValidationError
@@ -309,20 +310,15 @@ def classify_keyword(keyword: str) -> str:
     return ContentFormat.BLOG
 
 
-# Model roles: research benefits from depth (Gemini 3 Pro, 250 RPD); content generation
-# can use higher-limit models (e.g. Gemini 2.5 Flash 10K RPD, Gemini 2 Flash unlimited).
-# Override via env: GEMINI_RESEARCH_MODEL, GEMINI_CONTENT_MODEL.
-#
-# Deep Research Pro Preview: This is an *agent* (Interactions API), not generateContent.
-# It has a 0/1 concurrency limit in the dashboard, so it's not suitable for bulk keyword
-# research. Use it for single deep-dive research via Google's Interactions API if needed.
-# See: https://ai.google.dev/gemini-api/docs (Deep Research / Agents).
-GEMINI_RESEARCH_MODEL_DEFAULT = "gemini-3-pro-preview"
-# Gemini 3 Flash is stronger than 2.5 Flash; use 2.5 if your 3 Flash RPD limit is tight.
+# Model roles: research benefits from depth (Pro); content generation uses Flash.
+# Override via env: GEMINI_RESEARCH_MODEL, GEMINI_RESEARCH_MODEL_FAST, GEMINI_CONTENT_MODEL.
+GEMINI_RESEARCH_MODEL_DEFAULT = "gemini-3.1-pro-preview"
 GEMINI_CONTENT_MODEL_DEFAULT = "gemini-3-flash-preview"
+GEMINI_IMAGE_MODEL = "gemini-3-pro-image"
 
-# Deep Research agent (Interactions API). Enable with USE_DEEP_RESEARCH=1 (1 RPM is fine for ~1 article/min).
-DEEP_RESEARCH_AGENT = "deep-research-pro-preview-12-2025"
+# Deep Research is an *agent* (Interactions API, preview on Vertex AI), not generateContent.
+# Enable with USE_DEEP_RESEARCH=1. It is slow and not suited to bulk keyword research.
+DEEP_RESEARCH_AGENT = "deep-research-preview-04-2026"
 
 # Fast research model for glossary/definition keywords (no need for 6-min Deep Research). Same as content model.
 GEMINI_RESEARCH_MODEL_FAST_DEFAULT = "gemini-3-flash-preview"
@@ -332,8 +328,8 @@ class SEOContentGenerator:
     """Main class for generating SEO-optimized content with proper typing"""
 
     def __init__(self) -> None:
-        # Unified google-genai Client for all Gemini operations
-        self.client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))  # type: ignore
+        # One Vertex AI client for all Gemini operations
+        self.client = get_client()
 
         # Model name strings (no more stateful GenerativeModel objects)
         self.research_model_name: str = os.getenv("GEMINI_RESEARCH_MODEL", GEMINI_RESEARCH_MODEL_DEFAULT)
@@ -343,7 +339,7 @@ class SEOContentGenerator:
 
         self._use_deep_research = os.getenv("USE_DEEP_RESEARCH", "").strip().lower() in ("1", "true", "yes")
         if self._use_deep_research:
-            logger.info("Deep Research Pro Preview enabled for research (Interactions API)")
+            logger.info("Deep Research enabled for research (Interactions API)")
 
         self.openai_client: openai.OpenAI = openai.OpenAI(
             api_key=os.getenv('OPENAI_API_KEY')
@@ -950,7 +946,7 @@ class SEOContentGenerator:
             return {"error": f"Markdown parsing failed: {e}", "raw_response": markdown_text[:500]}
 
     def _research_keyword_deep_research(self, keyword: str, research_prompt: str) -> ResearchData:
-        """Use Deep Research Pro Preview agent (Interactions API). 1 RPM is fine for ~1 article/min."""
+        """Use the Deep Research agent (Interactions API)."""
         start_time: float = time.time()
         logger.info(f"Starting Deep Research agent for keyword: '{keyword}'")
         text_parts: List[str] = []
@@ -964,17 +960,17 @@ class SEOContentGenerator:
         def process_stream(event_stream: Any) -> None:
             nonlocal interaction_id, last_event_id, is_complete
             for event in event_stream:
-                if getattr(event, "event_type", None) == "interaction.start" and getattr(event, "interaction", None):
+                if getattr(event, "event_type", None) == "interaction.created" and getattr(event, "interaction", None):
                     interaction_id = getattr(event.interaction, "id", None)
                     if interaction_id:
                         logger.info(f"Deep Research interaction started: {interaction_id}")
                 if getattr(event, "event_id", None):
                     last_event_id = event.event_id
-                if getattr(event, "event_type", None) == "content.delta" and getattr(event, "delta", None):
+                if getattr(event, "event_type", None) == "step.delta" and getattr(event, "delta", None):
                     delta = event.delta
                     if getattr(delta, "type", None) == "text" and getattr(delta, "text", None):
                         text_parts.append(delta.text)
-                if getattr(event, "event_type", None) in ("interaction.complete", "error"):
+                if getattr(event, "event_type", None) in ("interaction.completed", "error"):
                     is_complete = True
 
         try:
@@ -2200,7 +2196,7 @@ class SEOContentGenerator:
             return None
 
     def generate_image_with_gemini(self, image_prompt: str, keyword: str = "", output_dir: str = "generated_content") -> Tuple[Optional[str], Optional[str]]:
-        """Generate hero image using Gemini 3 Pro Image Preview and save it locally"""
+        """Generate hero image using Gemini 3 Pro Image and save it locally"""
         logger.info(f"Generating image with prompt: {image_prompt}")
         logger.debug(f"Prompt length: {len(image_prompt)} characters")
 
@@ -2212,7 +2208,7 @@ class SEOContentGenerator:
             try:
                 logger.info(f"Calling Gemini Image Generation API (attempt {attempt + 1}/{max_retries})...")
                 response = self.client.models.generate_content(  # type: ignore
-                    model="gemini-3-pro-image-preview",
+                    model=GEMINI_IMAGE_MODEL,
                     contents=image_prompt,
                     config=genai.types.GenerateContentConfig(  # type: ignore
                         response_modalities=['IMAGE'],
@@ -2291,7 +2287,7 @@ class SEOContentGenerator:
             "url": blog_post.image_url or "",
             "local_path": blog_post.local_image_path or "",
             "alt": f"Hero image for {blog_post.title}",
-            "source": "gemini-3-pro-image-preview" if blog_post.local_image_path and not blog_post.image_url else "url"
+            "source": GEMINI_IMAGE_MODEL if blog_post.local_image_path and not blog_post.image_url else "url"
         }
 
         return PrismicData(
@@ -2569,8 +2565,8 @@ def main() -> None:
 
     # Research model selection
     print("\n🔬 Research model options:")
-    print("   1. Gemini 3 Pro (gemini-3-pro-preview) - standard research")
-    print("   2. Deep Research (deep-research-pro-preview) - thorough agent-based research (slower)")
+    print(f"   1. Gemini Pro ({generator.research_model_name}) - standard research")
+    print(f"   2. Deep Research ({DEEP_RESEARCH_AGENT}) - thorough agent-based research (slower)")
     research_choice: str = input("Select research model (1/2) [1]: ").strip()
     if not research_choice:
         research_choice = "1"
@@ -2580,7 +2576,7 @@ def main() -> None:
         print("🔬 Deep Research enabled: will use deep-research agent for keyword research")
     else:
         generator._use_deep_research = False
-        print("🔬 Using Gemini 3 Pro for keyword research")
+        print(f"🔬 Using {generator.research_model_name} for keyword research")
 
     # Summary of mode
     if use_auto_classify:
