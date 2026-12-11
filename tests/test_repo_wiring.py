@@ -6,7 +6,7 @@ from conftest import REPO
 
 def tracked(*patterns):
     output = subprocess.check_output(
-        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "--", *patterns],
+        ["git", "ls-files", "--", *patterns],
         cwd=REPO, text=True)
     return [f for f in output.splitlines()
             if not f.startswith(("tests/", "generated_content/"))]

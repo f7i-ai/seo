@@ -76,6 +76,36 @@ def test_deep_research_reads_the_current_stream_events(configured):
     assert created["agent"] == "deep-research-preview-04-2026"
 
 
+def test_deep_research_resumes_a_dropped_stream(configured, monkeypatch):
+    import time
+    from types import SimpleNamespace as NS
+
+    from seo_content_generator import SEOContentGenerator
+
+    monkeypatch.setattr(time, "sleep", lambda seconds: None)
+    resumed = []
+
+    def text(event_id, value):
+        return NS(event_type="step.delta", event_id=event_id, delta=NS(type="text", text=value))
+
+    def create(**kwargs):
+        yield NS(event_type="interaction.created", event_id="1", interaction=NS(id="abc"))
+        yield text("2", "## Search Intent Analysis\nPeople want ")
+        raise ConnectionError("stream dropped")
+
+    def get(**kwargs):
+        resumed.append((kwargs["id"], kwargs["last_event_id"], kwargs["stream"]))
+        return [text("3", "help.\n"), NS(event_type="interaction.completed", event_id="4")]
+
+    generator = SEOContentGenerator()
+    generator.client = NS(interactions=NS(create=create, get=get))
+
+    result = generator._research_keyword_deep_research("pumps", "prompt")
+
+    assert resumed == [("abc", "2", True)]
+    assert result.search_intent == "People want help."
+
+
 def test_benchmark_skips_gemini_when_unconfigured(monkeypatch):
     import aeo_benchmark
 

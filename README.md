@@ -116,7 +116,7 @@ All Gemini calls go through Vertex AI, so they are billed to Google Cloud. AI St
      ```bash
      gcloud auth application-default login
      ```
-     `gcloud auth login` on its own is not enough. Your account needs permission to use Vertex AI in the project.
+     `gcloud auth login` on its own is not enough. Your account needs the **Vertex AI User** role (`roles/aiplatform.user`) on the project; ask whoever manages the project to add it.
    - **The team key**. Add `VERTEX_API_KEY=...` to `.env`. The key decides which project is billed and always uses the global location. If it is set, it wins over your gcloud sign-in.
 4. Check it works:
    ```bash
