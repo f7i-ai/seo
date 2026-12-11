@@ -1,12 +1,12 @@
 # SEO Content Generator Background Agent
 
-A robust background service for automatically generating SEO-optimized content using AI. This system processes keywords from Ahrefs CSV exports, researches them using Google Gemini 2.5 Pro, generates high-quality content, and saves it in multiple formats.
+A robust background service for automatically generating SEO-optimized content using AI. This system processes keywords from Ahrefs CSV exports, researches them using Google Gemini on Vertex AI, generates high-quality content, and saves it in multiple formats.
 
 ## 🚀 Features
 
 - **Automated Processing**: Runs on schedule (default: daily at 2 AM)
 - **Intelligent Filtering**: Avoids duplicates and content overlap
-- **Comprehensive Research**: Uses Google Gemini 2.5 Pro for deep keyword research with SERP analysis
+- **Comprehensive Research**: Uses Google Gemini (3.1 Pro by default) for deep keyword research with SERP analysis
 - **Multi-format Output**: Saves content as JSON (for Prismic CMS) and Markdown
 - **Image Generation**: Creates hero images using OpenAI gpt-image-1
 - **Robust Error Handling**: Retry logic and comprehensive logging
@@ -18,7 +18,7 @@ A robust background service for automatically generating SEO-optimized content u
 ## 📋 Prerequisites
 
 - Python 3.12+
-- Google Gemini 2.5 Pro API key (for content generation and research)
+- Google Cloud access to Vertex AI, for Gemini content generation and research (no Gemini API key)
 - OpenAI API key (for image generation)
 - Ahrefs CSV export with keyword data
 
@@ -34,9 +34,14 @@ A robust background service for automatically generating SEO-optimized content u
 3. **Set up environment variables**:
    Create a `.env` file in the project root:
    ```env
-   GEMINI_API_KEY=your_gemini_api_key_here
+   GOOGLE_CLOUD_PROJECT=your-google-cloud-project-id
    OPENAI_API_KEY=your_openai_api_key_here
    ```
+   Then sign in with `gcloud auth application-default login`, or add `VERTEX_API_KEY` (the team key) to `.env`.
+   Full steps are in README.md under "Set up Gemini (Vertex AI)".
+
+   A system service runs as its own user and cannot see your gcloud sign-in, so give it `VERTEX_API_KEY`
+   (or point `GOOGLE_APPLICATION_CREDENTIALS` at a credentials file it can read).
 
 4. **Configure the agent**:
    Edit `agent_config.yaml` to customize settings (see Configuration section)

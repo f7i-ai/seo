@@ -1,8 +1,8 @@
 """
 Content generation pipeline for "The State of AI in Manufacturing 2026" interactive microsite.
 
-Uses Gemini 3 Pro for research and content generation, and Gemini 3 Pro Image Preview
-for generating section illustrations.
+Uses Gemini 3.1 Pro for research and content generation, and Gemini 3 Pro Image
+for generating section illustrations. Runs on Vertex AI (see gemini_client.py).
 
 Outputs:
   - f7i-public/app/learning/state-of-ai-in-manufacturing/_data/content.json
@@ -22,6 +22,9 @@ import logging
 import datetime
 from typing import Dict, Any, Optional, List, Tuple
 from dotenv import load_dotenv
+from google import genai  # type: ignore
+
+from gemini_client import GeminiConfigError, get_client
 
 load_dotenv()
 
@@ -59,36 +62,28 @@ CONTENT_OUTPUT = os.path.join(
 )
 IMAGE_OUTPUT_DIR = os.path.join(F7I_PUBLIC, 'public', 'images', 'ai-manufacturing')
 
-# ── Gemini Client Setup ─────────────────────────────────────────────────────
+# ── Gemini Models ────────────────────────────────────────────────────────────
 
-import google.generativeai as genai  # type: ignore
-
-genai.configure(api_key=os.getenv('GEMINI_API_KEY'))  # type: ignore
-gemini_model = genai.GenerativeModel('gemini-3-pro-preview')  # type: ignore
-
-# Image generation client (newer SDK)
-gemini_image_client = None
-try:
-    from google import genai as genai_new  # type: ignore
-    gemini_image_client = genai_new.Client(api_key=os.getenv('GEMINI_API_KEY'))  # type: ignore
-except ImportError:
-    logger.warning("google.genai not available - image generation disabled")
+TEXT_MODEL = 'gemini-3.1-pro-preview'
+IMAGE_MODEL = 'gemini-3-pro-image'
 
 
 # ── Gemini API Helpers ───────────────────────────────────────────────────────
 
 def call_gemini(prompt: str, temperature: float = 0.3, max_tokens: int = 8000, timeout: int = 180) -> Optional[str]:
     """Call Gemini with retry logic for rate limiting and timeouts."""
+    client = get_client()
     max_retries = 3
     for attempt in range(max_retries):
         try:
-            response = gemini_model.generate_content(  # type: ignore
-                prompt,
-                generation_config=genai.types.GenerationConfig(  # type: ignore
+            response = client.models.generate_content(  # type: ignore
+                model=TEXT_MODEL,
+                contents=prompt,
+                config=genai.types.GenerateContentConfig(  # type: ignore
                     temperature=temperature,
                     max_output_tokens=max_tokens,
+                    http_options=genai.types.HttpOptions(timeout=timeout * 1000),  # type: ignore
                 ),
-                request_options={"timeout": timeout}
             )
             return response.text  # type: ignore
         except Exception as e:
@@ -105,26 +100,18 @@ def call_gemini(prompt: str, temperature: float = 0.3, max_tokens: int = 8000, t
 
 
 def generate_image(prompt: str, filename: str) -> Optional[str]:
-    """Generate an image using Gemini 3 Pro Image Preview."""
-    if gemini_image_client is None:
-        logger.error("Image client not available")
-        return None
-
-    try:
-        from google import genai as genai_new  # type: ignore
-    except ImportError:
-        return None
-
+    """Generate an image using Gemini 3 Pro Image."""
+    client = get_client()
     max_retries = 3
     for attempt in range(max_retries):
         try:
             logger.info(f"Generating image: {filename} (attempt {attempt + 1})")
-            response = gemini_image_client.models.generate_content(  # type: ignore
-                model="gemini-3-pro-image-preview",
+            response = client.models.generate_content(  # type: ignore
+                model=IMAGE_MODEL,
                 contents=prompt,
-                config=genai_new.types.GenerateContentConfig(  # type: ignore
+                config=genai.types.GenerateContentConfig(  # type: ignore
                     response_modalities=['IMAGE'],
-                    automatic_function_calling=genai_new.types.AutomaticFunctionCallingConfig(disable=True),  # type: ignore
+                    automatic_function_calling=genai.types.AutomaticFunctionCallingConfig(disable=True),  # type: ignore
                 ),
             )
 
@@ -600,8 +587,10 @@ def main():
     parser.add_argument('--image', type=str, help='Generate a specific image only (e.g. "physical-layer.png")')
     args = parser.parse_args()
 
-    if not os.getenv('GEMINI_API_KEY'):
-        logger.error("GEMINI_API_KEY not set in environment")
+    try:
+        get_client()
+    except GeminiConfigError as error:
+        logger.error(str(error))
         sys.exit(1)
 
     print("=" * 60)

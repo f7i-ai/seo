@@ -5,7 +5,7 @@ A comprehensive system for automated SEO content generation and publishing to Pr
 ## 🚀 Features
 
 ### Content Generation
-- **AI-Powered Research**: Uses Gemini 3 Pro (or configurable model) for deep keyword research and competitive analysis; content generation uses a separate high-limit model (e.g. Gemini 2.5 Flash) to avoid RPD limits
+- **AI-Powered Research**: Uses Gemini 3.1 Pro (or configurable model) on Vertex AI for deep keyword research and competitive analysis; content generation uses a separate faster model (Gemini 3 Flash)
 - **High-Quality Content**: Generates 2500-4000 word blog posts with proper structure and SEO optimization
 - **Image Generation**: Creates hero images using OpenAI's GPT-4 Image Generation
 - **Link Validation**: Automatically validates internal and external links
@@ -26,12 +26,12 @@ A comprehensive system for automated SEO content generation and publishing to Pr
 ## 📋 Prerequisites
 
 ### Required API Keys
-- **Google Gemini API Key**: For content generation and research
+- **Google Cloud access for Gemini (Vertex AI)**: For content generation and research. No Gemini API key; see "Set up Gemini" below
 - **OpenAI API Key**: For image generation (optional; hero images can use Gemini)
 - **Prismic Write Token**: For uploading content to Prismic CMS
 
 ### System Requirements
-- **Python 3.8+**: For content generation
+- **Python 3.10+**: For content generation
 - **Node.js 16+**: For Prismic upload functionality
 - **npm**: For Node.js dependencies
 
@@ -39,8 +39,8 @@ A comprehensive system for automated SEO content generation and publishing to Pr
 
 The AEO (Answer Engine Optimization) benchmark measures Factory AI visibility across AI answer engines (ChatGPT, Gemini, Claude, Perplexity). It uses the same Python environment and `requirements.txt` as the content generator.
 
-**Required API keys** (set at least one engine; Gemini is required for scoring):
-- **`GEMINI_API_KEY`**: Required — used for Gemini queries and for scoring all responses
+**Required access** (set at least one engine; Gemini is required for scoring):
+- **Vertex AI** (see "Set up Gemini" below): Required — used for Gemini queries and for scoring all responses
 - **`OPENAI_API_KEY`**: For ChatGPT engine
 - **`ANTHROPIC_API_KEY`**: For Claude engine
 - **`PERPLEXITY_API_KEY`**: For Perplexity engine
@@ -83,36 +83,61 @@ npm install
 Create a `.env` file in the `seo/` directory:
 
 ```bash
+# Gemini on Vertex AI (see "Set up Gemini" below)
+GOOGLE_CLOUD_PROJECT=your-google-cloud-project-id
+# GOOGLE_CLOUD_LOCATION=global
+# VERTEX_API_KEY=the_team_key   # only if you are not signing in with gcloud
+
 # Required API Keys
-GEMINI_API_KEY=your_gemini_api_key_here
 OPENAI_API_KEY=your_openai_api_key_here
 PRISMIC_API_KEY=your_prismic_write_token_here
 
-# Optional: Gemini model split (saves Gemini 3 Pro RPD; see "Rate limits" below)
-# GEMINI_RESEARCH_MODEL=gemini-3-pro-preview
+# Optional: Gemini model split (see "Model choice" below)
+# GEMINI_RESEARCH_MODEL=gemini-3.1-pro-preview
 # GEMINI_CONTENT_MODEL=gemini-3-flash-preview
-# Optional: Use Deep Research Pro Preview for research (1 RPM; set to 1 to enable)
+# Optional: Use the Deep Research agent for research (slow; set to 1 to enable)
 # USE_DEEP_RESEARCH=1
 
 # Optional: Enable debug mode
 DEBUG=true
 ```
 
-### Rate limits & model choice
+### Set up Gemini (Vertex AI)
 
-Gemini 3 Pro has a **250 requests/day (RPD)** limit. The generator uses **two models** by default so you can run many more keywords per day without sacrificing research quality:
+All Gemini calls go through Vertex AI, so they are billed to Google Cloud. AI Studio keys are not used.
 
-| Role | Default model | Typical limit | Used for |
-|------|----------------|---------------|----------|
-| **Research** | `gemini-3-pro-preview` | 250 RPD | Keyword + SERP analysis (1 call per keyword) |
-| **Content** | `gemini-3-flash-preview` | Check dashboard | Article generation, expansion, internal links (2–4 calls per keyword) |
+1. Ask the team which Google Cloud project to use. Vertex AI must already be turned on in it.
+2. Put the project id in `.env`:
+   ```bash
+   GOOGLE_CLOUD_PROJECT=your-google-cloud-project-id
+   ```
+3. Sign in, using **one** of these:
+   - **Your own Google account** (preferred). Install the [gcloud CLI](https://cloud.google.com/sdk/docs/install), then run:
+     ```bash
+     gcloud auth application-default login
+     ```
+     `gcloud auth login` on its own is not enough. Your account needs permission to use Vertex AI in the project.
+   - **The team key**. Add `VERTEX_API_KEY=...` to `.env`. The key decides which project is billed and always uses the global location. If it is set, it wins over your gcloud sign-in.
+4. Check it works:
+   ```bash
+   python -c "from dotenv import load_dotenv; load_dotenv(); from gemini_client import get_client; client = get_client(); print(client.models.generate_content(model='gemini-3-flash-preview', contents='Say OK').text)"
+   ```
 
-So you get **up to ~250 research runs/day** (Gemini 3 Pro) and content on **Gemini 3 Flash** (better quality than 2.5 Flash). Override via env:
+`GOOGLE_CLOUD_LOCATION` is optional and defaults to `global`. Leave it alone unless you know a model is offered in your region.
 
-- `GEMINI_RESEARCH_MODEL` – e.g. `gemini-3-pro-preview`
-- `GEMINI_CONTENT_MODEL` – e.g. `gemini-3-flash-preview` (default, best quality), or `gemini-2.5-flash` (10K RPD) / `gemini-2.0-flash` (unlimited RPD) if your 3 Flash RPD is tight
+The client is made in one place, `gemini_client.py`. Use `get_client()` in new scripts.
 
-**Deep Research Pro Preview** is an *agent* (Interactions API). You can try it for research by setting `USE_DEEP_RESEARCH=1` in your environment. The agent has a 1 RPM–style limit, which is fine if you generate about one piece of content per minute. Requires `google-genai` (see requirements). The script will use the same structured markdown format and stream with reconnection for long-running runs.
+### Model choice
+
+| Role | Default model | Used for |
+|------|----------------|----------|
+| **Research** | `gemini-3.1-pro-preview` | Keyword + SERP analysis (1 call per keyword) |
+| **Content** | `gemini-3-flash-preview` | Article generation, expansion, internal links (2–4 calls per keyword) |
+| **Images** | `gemini-3-pro-image` | Hero and page images |
+
+Override the text models with `GEMINI_RESEARCH_MODEL`, `GEMINI_RESEARCH_MODEL_FAST` and `GEMINI_CONTENT_MODEL`. If your `.env` still names `gemini-3-pro-preview`, `gemini-2.5-flash` or `gemini-2.0-flash`, remove it: those did not work on Vertex AI when checked in December 2026.
+
+**Deep Research** is a preview *agent* (Interactions API). Set `USE_DEEP_RESEARCH=1` to use it for research. It is slow, and has not been run end to end on Vertex AI. Try it with your gcloud sign-in rather than the team key.
 
 ### 4. Prepare Keyword Data
 
@@ -287,8 +312,7 @@ npm install
 #### API Key Issues
 Verify your API keys in the `.env` file:
 ```bash
-# Test Gemini API
-python -c "import google.generativeai as genai; import os; genai.configure(api_key=os.getenv('GEMINI_API_KEY')); print('Gemini API: OK')"
+# Test Gemini: see step 4 of "Set up Gemini (Vertex AI)" above
 
 # Test OpenAI API
 python -c "import openai; import os; client = openai.OpenAI(api_key=os.getenv('OPENAI_API_KEY')); print('OpenAI API: OK')"
@@ -324,7 +348,7 @@ node prismic_uploader.js generated_content/test.json --debug
 ### Processing Flow
 1. Load keywords from CSV file
 2. Check for existing content (avoid duplicates)
-3. Research keyword using the configured research model (default: Gemini 3 Pro) with SERP analysis
+3. Research keyword using the configured research model (default: Gemini 3.1 Pro) with SERP analysis
 4. Generate comprehensive blog post content
 5. Create hero image using OpenAI
 6. Validate and clean all links
@@ -349,6 +373,9 @@ mypy --install-types
 
 # Run type checking
 mypy seo_content_generator.py
+
+# Run the tests (no network or keys needed)
+python -m pytest tests
 
 # Test single keyword
 python seo_content_generator.py
