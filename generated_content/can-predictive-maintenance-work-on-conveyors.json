@@ -1,0 +1,16 @@
+{
+  "meta_title": "Can Predictive Maintenance Work on Conveyors? (Yes, Here’s How)",
+  "meta_description": "Yes, predictive maintenance works on conveyors by monitoring vibration, motor current, and heat to detect bearing, gearbox, and belt failures before they occur.",
+  "title": "Can Predictive Maintenance Work on Conveyors?",
+  "keyword": "can predictive maintenance work on conveyors",
+  "hero_image": {
+    "url": "",
+    "local_path": "generated_content/can-predictive-maintenance-work-on-conveyors.png",
+    "alt": "Hero image for Can Predictive Maintenance Work on Conveyors?",
+    "source": "gemini-3-pro-image-preview"
+  },
+  "image_prompt": "A high-detail industrial photograph of a technician mounting a small, wireless IIoT vibration sensor onto the bearing housing of a large industrial conveyor belt motor. The setting is a clean but active manufacturing floor. The technician is wearing standard PPE (gloves, safety glasses). The focus is on the sensor and the motor, showing the \"retrofit\" nature of the technology. Photo-realistic, cinematic lighting, 8k resolution.",
+  "markdown_body": "[See separate markdown file]",
+  "word_count": 1081,
+  "link_count": 8
+}

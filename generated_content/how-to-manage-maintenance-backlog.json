@@ -1,0 +1,16 @@
+{
+  "meta_title": "How to Manage Maintenance Backlog: A Lean Framework",
+  "meta_description": "Manage maintenance backlog by maintaining a 2-4 week labor window using RIME ranking, asset criticality, and burn-down charts to stop the reactive death spiral.",
+  "title": "How to Manage and Reduce Maintenance Backlog",
+  "keyword": "how to manage maintenance backlog",
+  "hero_image": {
+    "url": "",
+    "local_path": "generated_content/how-to-manage-maintenance-backlog.png",
+    "alt": "Hero image for How to Manage and Reduce Maintenance Backlog",
+    "source": "gemini-3-pro-image-preview"
+  },
+  "image_prompt": "A professional maintenance manager in a clean industrial facility, looking at a digital dashboard showing a \"Backlog Burn-down Chart\" with a downward-trending line. In the background, a technician is performing planned maintenance on a large, complex packaging machine. The atmosphere is calm and organized, symbolizing a shift from reactive to proactive maintenance.\n\n***\n\n**References:**\n*   Society for Maintenance & Reliability Professionals (SMRP) Best Practices, 6th Edition.\n*   ISO 55000: Asset Management Standards.\n*   [The Maintenance Paradox: Why Motors Run Hot After Service](/blog/the-maintenance-paradox-why-motors-run-hot-after-service)",
+  "markdown_body": "[See separate markdown file]",
+  "word_count": 997,
+  "link_count": 4
+}

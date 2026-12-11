@@ -1,0 +1,16 @@
+{
+  "meta_title": "How to Identify Maintenance Bottlenecks: A Diagnostic Guide",
+  "meta_description": "Identify maintenance bottlenecks by analyzing backlog weeks, MTTR administrative delays, and wrench time. Learn the 4-step diagnostic process to clear work orders.",
+  "title": "How to Identify Maintenance Bottlenecks in Industrial Environments",
+  "keyword": "how to identify maintenance bottlenecks",
+  "hero_image": {
+    "url": "",
+    "local_path": "generated_content/how-to-identify-maintenance-bottlenecks.png",
+    "alt": "Hero image for How to Identify Maintenance Bottlenecks in Industrial Environments",
+    "source": "gemini-3-pro-image-preview"
+  },
+  "image_prompt": "A high-angle, photo-realistic shot of a modern industrial maintenance shop. A digital dashboard on the wall shows a \"Work Order Throughput\" graph with red highlights on a bottleneck area. In the foreground, a maintenance manager in a high-visibility vest and hardhat is reviewing a tablet, while in the background, organized \"kits\" of parts are staged on a rack for technicians. The environment is clean, well-lit, and professional.",
+  "markdown_body": "[See separate markdown file]",
+  "word_count": 1019,
+  "link_count": 5
+}

@@ -1,0 +1,28 @@
+2026-02-25 12:23:11,910 - INFO - ==================================================
+2026-02-25 12:23:11,910 - INFO - SEO Content Generator session started
+2026-02-25 12:23:11,910 - INFO - ==================================================
+2026-02-25 12:23:11,947 - INFO - Gemini models: research=gemini-3-pro-preview, research_fast=gemini-3-flash-preview, content=gemini-3-flash-preview
+2026-02-25 12:23:11,948 - INFO - Deep Research Pro Preview enabled for research (Interactions API)
+2026-02-25 12:23:11,951 - INFO - Fetching sitemap from https://f7i.ai/sitemap.xml
+2026-02-25 12:23:20,416 - INFO - Found 1236 existing blog posts from sitemap
+2026-02-25 12:23:20,417 - INFO - Cached 1288 internal URLs for verification
+2026-02-25 12:23:20,419 - INFO - Adding internal links to content (target: 15-20 links)...
+2026-02-25 12:23:20,426 - INFO - AFC is enabled with max remote calls: 10.
+2026-02-25 12:23:54,027 - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent "HTTP/1.1 200 OK"
+2026-02-25 12:23:54,041 - INFO - Link injection complete: 9 -> 33 internal links (+24)
+2026-02-25 12:23:54,041 - INFO - Validating and cleaning markdown links...
+2026-02-25 12:23:54,041 - INFO - Link validation: 33 verified, 0 removed
+2026-02-25 12:23:59,067 - INFO - ==================================================
+2026-02-25 12:23:59,067 - INFO - SEO Content Generator session started
+2026-02-25 12:23:59,068 - INFO - ==================================================
+2026-02-25 12:23:59,106 - INFO - Gemini models: research=gemini-3-pro-preview, research_fast=gemini-3-flash-preview, content=gemini-3-flash-preview
+2026-02-25 12:23:59,106 - INFO - Deep Research Pro Preview enabled for research (Interactions API)
+2026-02-25 12:23:59,111 - INFO - Fetching sitemap from https://f7i.ai/sitemap.xml
+2026-02-25 12:24:06,554 - INFO - Found 1236 existing blog posts from sitemap
+2026-02-25 12:24:06,555 - INFO - Cached 1288 internal URLs for verification
+2026-02-25 12:24:06,556 - INFO - Adding internal links to content (target: 15-20 links)...
+2026-02-25 12:24:06,557 - INFO - AFC is enabled with max remote calls: 10.
+2026-02-25 12:24:42,585 - INFO - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent "HTTP/1.1 200 OK"
+2026-02-25 12:24:42,607 - INFO - Link injection complete: 21 -> 37 internal links (+16)
+2026-02-25 12:24:42,607 - INFO - Validating and cleaning markdown links...
+2026-02-25 12:24:44,502 - INFO - Link validation: 39 verified, 0 removed

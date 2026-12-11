@@ -1,0 +1,16 @@
+{
+  "meta_title": "Can Predictive Maintenance Work Without a PLC? (Yes)",
+  "meta_description": "Yes, predictive maintenance can work without a PLC by using non-intrusive IIoT sensors and cloud analytics to bypass legacy control systems and IT bottlenecks.",
+  "title": "Can Predictive Maintenance Work Without a PLC?",
+  "keyword": "can predictive maintenance work without plc",
+  "hero_image": {
+    "url": "",
+    "local_path": "generated_content/can-predictive-maintenance-work-without-plc.png",
+    "alt": "Hero image for Can Predictive Maintenance Work Without a PLC?",
+    "source": "gemini-3-pro-image-preview"
+  },
+  "image_prompt": "A close-up, photo-realistic shot of a wireless industrial vibration sensor magnetically attached to a weathered, cast-iron bearing housing of a large industrial motor. In the background, a technician in a high-visibility vest and hardhat is looking at a tablet showing a frequency spectrum graph. There are no wires connecting the sensor to the machine's control box, emphasizing the wireless, non-PLC nature of the setup. The lighting is natural factory floor lighting with some bokeh in the background.",
+  "markdown_body": "[See separate markdown file]",
+  "word_count": 1064,
+  "link_count": 5
+}

@@ -1,0 +1,16 @@
+{
+  "meta_title": "How to Track Maintenance Performance: A Data-First Guide",
+  "meta_description": "Track maintenance performance by establishing data integrity, then monitoring leading indicators like PM compliance and lagging indicators like MTBF and MTTR.",
+  "title": "How to Track Maintenance Performance: From Data Integrity to Reliability",
+  "keyword": "how to track maintenance performance",
+  "hero_image": {
+    "url": "",
+    "local_path": "generated_content/how-to-track-maintenance-performance.png",
+    "alt": "Hero image for How to Track Maintenance Performance: From Data Integrity to Reliability",
+    "source": "gemini-3-pro-image-preview"
+  },
+  "image_prompt": "A high-tech industrial maintenance control room in 2026. A diverse team of maintenance managers in clean PPE are looking at a large, transparent glass dashboard displaying real-time MTBF, MTTR, and OEE charts. In the background, through a large window, a clean, automated manufacturing floor is visible with robotic arms and conveyors. The lighting is professional and bright, emphasizing a data-driven, modern reliability culture.",
+  "markdown_body": "[See separate markdown file]",
+  "word_count": 954,
+  "link_count": 5
+}

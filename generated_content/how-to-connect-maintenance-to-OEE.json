@@ -1,0 +1,16 @@
+{
+  "meta_title": "How to Connect Maintenance to OEE: Technical Integration Guide",
+  "meta_description": "Connect maintenance to OEE by mapping MTBF and MTTR to the Six Big Losses. Learn to integrate CMMS data with real-time machine metrics for better reliability.",
+  "title": "How to Connect Maintenance to OEE: A Technical Architecture Approach",
+  "keyword": "how to connect maintenance to OEE",
+  "hero_image": {
+    "url": "",
+    "local_path": "generated_content/how-to-connect-maintenance-to-OEE.png",
+    "alt": "Hero image for How to Connect Maintenance to OEE: A Technical Architecture Approach",
+    "source": "gemini-3-pro-image-preview"
+  },
+  "image_prompt": "A high-tech industrial control room where a maintenance manager is looking at a split-screen dashboard. One side shows a real-time OEE gauge at 78%, and the other side shows a 3D digital twin of a conveyor system with a highlighted bearing showing a heat warning. The environment is clean, modern, and professional, illustrating the technical architecture of connected maintenance.",
+  "markdown_body": "[See separate markdown file]",
+  "word_count": 1014,
+  "link_count": 4
+}

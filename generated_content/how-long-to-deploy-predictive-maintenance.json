@@ -1,0 +1,16 @@
+{
+  "meta_title": "How Long to Deploy Predictive Maintenance? (30-90 Day Timeline)",
+  "meta_description": "Predictive maintenance deployment takes 30 to 90 days for a pilot and 6 to 18 months for an enterprise rollout. Learn the 10-30-60-90 day framework for success.",
+  "title": "How Long Does It Take to Deploy Predictive Maintenance?",
+  "keyword": "how long to deploy predictive maintenance",
+  "hero_image": {
+    "url": "",
+    "local_path": "generated_content/how-long-to-deploy-predictive-maintenance.png",
+    "alt": "Hero image for How Long Does It Take to Deploy Predictive Maintenance?",
+    "source": "gemini-3-pro-image-preview"
+  },
+  "image_prompt": "A photo-realistic scene in a modern manufacturing facility. A reliability engineer in a high-visibility vest and hardhat is holding a tablet, standing next to a large industrial pump. Wireless IIoT sensors are visible on the pump's bearing housing. In the background, other technicians are working on a production line. The lighting is bright and professional, highlighting the integration of digital technology with heavy machinery. No text.",
+  "markdown_body": "[See separate markdown file]",
+  "word_count": 950,
+  "link_count": 6
+}

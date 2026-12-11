@@ -1,0 +1,16 @@
+{
+  "meta_title": "How Many Sensors Per Machine? | Reliability Scaling Guide",
+  "meta_description": "Determine sensor density based on asset criticality: Tier 1 assets require 4-8 sensors, while Tier 2 needs 2-4. Learn how to scale your IIoT deployment.",
+  "title": "How Many Sensors Are Needed Per Machine for Reliable Condition Monitoring?",
+  "keyword": "how many sensors needed per machine",
+  "hero_image": {
+    "url": "",
+    "local_path": "generated_content/how-many-sensors-needed-per-machine.png",
+    "alt": "Hero image for How Many Sensors Are Needed Per Machine for Reliable Condition Monitoring?",
+    "source": "gemini-3-pro-image-preview"
+  },
+  "image_prompt": "A high-resolution, photo-realistic industrial scene showing a large multi-stage centrifugal pump in a modern manufacturing plant. The pump and its 500HP electric motor are instrumented with several visible wireless tri-axial vibration sensors (orange or blue) and stainless steel thermocouples mounted directly on the bearing housings. A technician in clean PPE is nearby using a tablet to view a real-time health dashboard. The lighting is bright and professional, emphasizing the precision of the sensor placement.",
+  "markdown_body": "[See separate markdown file]",
+  "word_count": 1025,
+  "link_count": 4
+}

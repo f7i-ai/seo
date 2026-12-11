@@ -1,0 +1,16 @@
+{
+  "meta_title": "APM vs. CMMS: Which Does Your Plant Need in 2026?",
+  "meta_description": "Stop choosing between record-keeping and reliability. Discover why CMMS is the foundation, but APM is the engine for modern, high-uptime manufacturing.",
+  "title": "Asset Performance Management (APM) vs. CMMS: Moving from Digital Records to Predictive Reliability",
+  "keyword": "asset performance management vs CMMS",
+  "hero_image": {
+    "url": "",
+    "local_path": "generated_content/asset-performance-management-vs-CMMS.png",
+    "alt": "Hero image for Asset Performance Management (APM) vs. CMMS: Moving from Digital Records to Predictive Reliability",
+    "source": "gemini-3-pro-image-preview"
+  },
+  "image_prompt": "A high-tech industrial dashboard split-screen comparison. On one side, a traditional CMMS interface showing a list of work orders and spreadsheets. On the other side, a vibrant, 3D digital twin of a motor with heat maps and predictive health trends. In the center, a professional maintenance manager in a clean manufacturing facility is looking at a tablet that bridges both views. High-resolution, cinematic lighting, 8k.",
+  "markdown_body": "[See separate markdown file]",
+  "word_count": 1258,
+  "link_count": 7
+}
