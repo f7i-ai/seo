@@ -3,7 +3,7 @@
 Generate industry hero images for f7i-public industries page using Gemini image model.
 Reference: seo_content_generator.generate_image_with_gemini (same client and API).
 
-Run from seo/ with GEMINI_API_KEY set. Outputs to f7i-public/public/images/industries/
+Run from seo/ with Vertex AI set up (see README.md). Outputs to f7i-public/public/images/industries/
 by default, or set INDUSTRY_IMAGES_OUTPUT_DIR.
 """
 
@@ -76,11 +76,13 @@ INDUSTRIES = [
 
 
 def main() -> None:
+    from gemini_client import GeminiConfigError
     from seo_content_generator import SEOContentGenerator
 
-    generator = SEOContentGenerator()
-    if generator.gemini_image_client is None:
-        print("❌ Gemini image client not available. Install google-genai and set GEMINI_API_KEY.")
+    try:
+        generator = SEOContentGenerator()
+    except GeminiConfigError as error:
+        print(f"❌ {error}")
         sys.exit(1)
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
