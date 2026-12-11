@@ -106,7 +106,11 @@ DEBUG=true
 
 All Gemini calls go through Vertex AI, so they are billed to Google Cloud. AI Studio keys are not used.
 
-1. Ask the team which Google Cloud project to use. Vertex AI must already be turned on in it.
+**New to the team?** Ask the project owner to give your work account access and to send you the project id. There is no key to share. Usage is billed to the company, so use it for work only.
+
+Already set up before this change? Pull the latest code, run `pip install -r requirements.txt` again, and follow the steps below.
+
+1. Get the project id from the project owner. Vertex AI must already be turned on in that project.
 2. Put the project id in `.env`:
    ```bash
    GOOGLE_CLOUD_PROJECT=your-google-cloud-project-id
