@@ -19,9 +19,13 @@ Trend tracking: Each run auto-compares against the prior day and ~7 days ago
 deltas for Clarity traffic. A trends.csv is written alongside the scorecard for
 time-series analysis.
 
+Claude: Use API key (ANTHROPIC_API_KEY / CLAUDE_API_KEY) for "claude", or use
+"claude_code" to run via Claude Code CLI (subscription; requires claude-agent-sdk
+and Claude Code CLI installed and authenticated). Web search is not used for claude_code.
+
 Usage:
-    python aeo_benchmark.py                          # Full run, all engines (parallel)
-    python aeo_benchmark.py --engines chatgpt,claude # Select engines
+    python aeo_benchmark.py                              # Full run, all engines (parallel)
+    python aeo_benchmark.py --engines chatgpt,claude_code # Claude via subscription
     python aeo_benchmark.py --limit 10               # First N prompts (testing)
     python aeo_benchmark.py --stage purchase_intent   # Single stage only
     python aeo_benchmark.py --resume                  # Skip already-completed prompts
@@ -73,7 +77,7 @@ log = logging.getLogger("aeo_benchmark")
 PROMPTS_CSV = Path(__file__).parent / "aeo_benchmark_prompts.csv"
 RESULTS_DIR = Path(__file__).parent / "aeo_results"
 
-ENGINES = ("chatgpt", "gemini", "claude", "perplexity")
+ENGINES = ("chatgpt", "gemini", "claude", "claude_code", "perplexity")
 STAGES = (
     "problem_unaware",
     "problem_aware",
@@ -87,18 +91,22 @@ MAX_RETRIES = 6
 
 # Per-engine concurrency defaults — conservative to stay within rate limits.
 # Override via --workers (applies to all) or env ENGINE_WORKERS_CHATGPT=10 etc.
+# claude_code: uses Claude Code CLI (subscription); low concurrency (subprocess per call).
 ENGINE_WORKERS = {
     "chatgpt": 8,     # GPT-4o: ~500 RPM on most tiers
     "gemini": 8,      # Gemini 2.5 Flash: high RPM
     "claude": 4,      # Claude Sonnet: ~50 RPM
+    "claude_code": 2, # Claude Code CLI (subscription); subprocess-bound
     "perplexity": 4,  # Sonar: ~50 RPM
 }
 SCORER_WORKERS = 10  # Gemini 2.0 Flash for scoring: very high RPM
 
 # Flagship models so mention rates reflect normal user experience (with optional search)
+# Claude: default is Haiku 4.5 (cheaper, supports web_search_20250305). Override with
+# CLAUDE_MODEL=claude-sonnet-4-20250514 for Sonnet 4.
 CHATGPT_MODEL = "gpt-4o"
 GEMINI_MODEL = "gemini-2.5-flash"
-CLAUDE_MODEL = "claude-sonnet-4-20250514"
+CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-haiku-4-5-20251001")
 PERPLEXITY_MODEL = "sonar"
 SCORER_MODEL = "gemini-2.0-flash"
 
@@ -320,6 +328,32 @@ def query_perplexity(prompt: str, client: openai.OpenAI) -> str:
     return _retry(_call, "Perplexity")
 
 
+def query_claude_code(prompt: str) -> str:
+    """Query Claude via Claude Code CLI (subscription). Uses claude-agent-sdk; no API key.
+    Web search is not supported for this engine (use_search is ignored)."""
+    import asyncio
+
+    try:
+        from claude_agent_sdk import query as sdk_query
+        from claude_agent_sdk import AssistantMessage, TextBlock
+    except ImportError:
+        raise RuntimeError(
+            "claude_code engine requires: pip install claude-agent-sdk. "
+            "You also need the Claude Code CLI installed and authenticated (e.g. claude setup-token)."
+        )
+
+    async def _run():
+        parts: list[str] = []
+        async for message in sdk_query(prompt=prompt):
+            if isinstance(message, AssistantMessage):
+                for block in message.content:
+                    if isinstance(block, TextBlock):
+                        parts.append(block.text)
+        return "\n".join(parts).strip() if parts else ""
+
+    return _retry(lambda: asyncio.run(_run()), "Claude Code")
+
+
 # ---------------------------------------------------------------------------
 # Response scorer (Gemini Flash)
 # ---------------------------------------------------------------------------
@@ -441,8 +475,8 @@ def extract_ai_referral_traffic(clarity_data: list[dict]) -> list[dict]:
                 "region": region,
                 "sessions": int(row.get("totalSessionCount", 0)),
                 "bot_sessions": int(row.get("totalBotSessionCount", 0)),
-                "users": int(row.get("distantUserCount", 0)),
-                "pages_per_session": float(row.get("PagesPerSessionPercentage", 0)),
+                "users": int(row.get("distinctUserCount", row.get("distantUserCount", 0))),
+                "pages_per_session": float(row.get("pagesPerSessionPercentage", row.get("PagesPerSessionPercentage", 0))),
             })
 
     return ai_traffic
@@ -1093,9 +1127,10 @@ def build_clients(engines: list[str]) -> dict:
             clients["gemini"] = genai.Client(api_key=api_key)  # type: ignore
 
     if "claude" in engines:
-        api_key = os.getenv("ANTHROPIC_API_KEY")
+        # Prefer subscription key (CLAUDE_API_KEY) over pay-as-you-go (ANTHROPIC_API_KEY)
+        api_key = os.getenv("CLAUDE_API_KEY") or os.getenv("ANTHROPIC_API_KEY")
         if not api_key:
-            log.warning("ANTHROPIC_API_KEY not set — skipping Claude")
+            log.warning("CLAUDE_API_KEY / ANTHROPIC_API_KEY not set — skipping Claude")
             skipped.append("claude")
         else:
             clients["claude"] = anthropic.Anthropic(api_key=api_key)
@@ -1110,6 +1145,18 @@ def build_clients(engines: list[str]) -> dict:
                 api_key=api_key,
                 base_url="https://api.perplexity.ai",
             )
+
+    if "claude_code" in engines:
+        try:
+            from claude_agent_sdk import query as _  # noqa: F401
+            # Sentinel: no API client; query_claude_code() uses SDK/CLI and subscription auth
+            clients["claude_code"] = True
+        except ImportError:
+            log.warning(
+                "claude_code engine skipped: pip install claude-agent-sdk and install "
+                "Claude Code CLI (claude setup-token for subscription)"
+            )
+            skipped.append("claude_code")
 
     for e in skipped:
         engines.remove(e)
@@ -1149,6 +1196,9 @@ def _process_single_task(
             response_text = query_gemini(bp.prompt, clients["gemini"], use_search=use_search)
         elif eng == "claude":
             response_text = query_claude(bp.prompt, clients["claude"], use_search=use_search)
+        elif eng == "claude_code":
+            # Uses Claude Code CLI (subscription); use_search not supported
+            response_text = query_claude_code(bp.prompt)
         elif eng == "perplexity":
             response_text = query_perplexity(bp.prompt, clients["perplexity"])
         else:

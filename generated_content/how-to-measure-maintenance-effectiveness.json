@@ -1,0 +1,16 @@
+{
+  "meta_title": "How to Measure Maintenance Effectiveness: A Maturity Guide",
+  "meta_description": "Measure maintenance effectiveness by tracking OEE, MTBF, and MTTR against a 4-stage maturity model. Learn to move from reactive firefighting to AI optimization.",
+  "title": "How to Measure Maintenance Effectiveness: From Reactive Firefighting to Strategic Reliability",
+  "keyword": "how to measure maintenance effectiveness",
+  "hero_image": {
+    "url": "",
+    "local_path": "generated_content/how-to-measure-maintenance-effectiveness.png",
+    "alt": "Hero image for How to Measure Maintenance Effectiveness: From Reactive Firefighting to Strategic Reliability",
+    "source": "gemini-3-pro-image-preview"
+  },
+  "image_prompt": "A high-tech manufacturing control room where a maintenance manager is looking at a large dashboard showing OEE, MTBF, and MTTR graphs. In the background, through a glass window, a clean, well-maintained automated production line is visible with technicians using tablets to check real-time asset health data. The lighting is bright and professional, conveying a sense of organized, world-class industrial operations.",
+  "markdown_body": "[See separate markdown file]",
+  "word_count": 936,
+  "link_count": 5
+}

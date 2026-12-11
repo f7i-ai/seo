@@ -1,0 +1,16 @@
+{
+  "meta_title": "How Maintenance Recommendation Engines Stop Unplanned Downtime",
+  "meta_description": "Most plants have data but lack direction. Maintenance recommendation engines bridge the gap by turning sensor alerts into specific, prescriptive repair actions.",
+  "title": "Beyond Alerts: How Maintenance Recommendation Engines Solve the \"What Now?\" Problem in Industrial Operations",
+  "keyword": "maintenance recommendation engines",
+  "hero_image": {
+    "url": "",
+    "local_path": "generated_content/maintenance-recommendation-engines.png",
+    "alt": "Hero image for Beyond Alerts: How Maintenance Recommendation Engines Solve the \"What Now?\" Problem in Industrial Operations",
+    "source": "gemini-3-pro-image-preview"
+  },
+  "image_prompt": "A professional, photo-realistic wide shot inside a modern, clean industrial manufacturing facility. In the foreground, a diverse group of three maintenance professionals (one woman, two men) are standing near a large, complex robotic assembly line. They are wearing full appropriate PPE: white hard hats, clear safety glasses, and high-visibility orange vests over work shirts. One technician is holding a ruggedized industrial tablet, but we only see the back of the device, which is a matte black protective case. They are looking at a specific section of the machinery, pointing toward a motor housing, appearing to be in a collaborative technical discussion. The lighting is bright and natural, coming from high factory windows. The background shows other blurred machinery and a clean, polished concrete floor, conveying a sense of high-tech, efficient operations. No text or digital overlays.",
+  "markdown_body": "[See separate markdown file]",
+  "word_count": 2623,
+  "link_count": 11
+}

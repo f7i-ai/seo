@@ -1,0 +1,16 @@
+{
+  "meta_title": "Can Predictive Maintenance Work on Packaging Lines?",
+  "meta_description": "Yes, predictive maintenance works on packaging lines by eliminating micro-stops and detecting component wear in high-speed FFS and rotary filler machines.",
+  "title": "Can Predictive Maintenance Work on Packaging Lines?",
+  "keyword": "can predictive maintenance work on packaging lines",
+  "hero_image": {
+    "url": "",
+    "local_path": "generated_content/can-predictive-maintenance-work-on-packaging-lines.png",
+    "alt": "Hero image for Can Predictive Maintenance Work on Packaging Lines?",
+    "source": "gemini-3-pro-image-preview"
+  },
+  "image_prompt": "A high-speed automated bottling line in a clean, modern manufacturing facility. The focus is on a rotary filler machine with small, unobtrusive industrial IIoT sensors attached to the bearing housings and motor casings. A maintenance technician in a clean uniform and PPE is nearby, looking at a ruggedized tablet that displays a green \"Health Status\" graph. The lighting is bright and professional, highlighting the stainless steel surfaces of the machinery.",
+  "markdown_body": "[See separate markdown file]",
+  "word_count": 1000,
+  "link_count": 4
+}

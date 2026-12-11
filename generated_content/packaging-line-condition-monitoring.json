@@ -1,0 +1,16 @@
+{
+  "meta_title": "Packaging Line Condition Monitoring: A 2026 Reliability Framework",
+  "meta_description": "70% of unplanned downtime traces to ignored machine signals. This framework turns packaging line condition monitoring into automated maintenance actions.",
+  "title": "Packaging Line Condition Monitoring: Turning Sensor Data into Automated Maintenance Actions",
+  "keyword": "packaging line condition monitoring",
+  "hero_image": {
+    "url": "",
+    "local_path": "generated_content/packaging-line-condition-monitoring.png",
+    "alt": "Hero image for Packaging Line Condition Monitoring: Turning Sensor Data into Automated Maintenance Actions",
+    "source": "gemini-3-pro-image-preview"
+  },
+  "image_prompt": "A professional, photo-realistic wide shot of a modern, high-speed automated packaging line in a clean industrial facility. A diverse team of three maintenance professionals (two men, one woman) are performing a scheduled inspection. They are wearing full PPE, including hard hats, safety glasses, and high-visibility vests. One technician is pointing toward a drive motor where a small, industrial IIoT vibration sensor is mounted. Another technician is holding a ruggedized industrial tablet (showing only the back of the device). The lighting is bright and clean, emphasizing a high-tech, proactive maintenance environment. No text or displays are visible. Show the full bodies of the professionals.",
+  "markdown_body": "[See separate markdown file]",
+  "word_count": 2464,
+  "link_count": 12
+}

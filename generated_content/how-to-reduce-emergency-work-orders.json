@@ -1,0 +1,16 @@
+{
+  "meta_title": "How to Reduce Emergency Work Orders: A Reliability Strategy",
+  "meta_description": "Reduce emergency work orders by implementing asset criticality ranking, optimizing PM schedules, and enforcing a \"False Emergency\" audit to hit 80% PMP.",
+  "title": "How to Reduce Emergency Work Orders through Reliability Engineering",
+  "keyword": "how to reduce emergency work orders",
+  "hero_image": {
+    "url": "",
+    "local_path": "generated_content/how-to-reduce-emergency-work-orders.png",
+    "alt": "Hero image for How to Reduce Emergency Work Orders through Reliability Engineering",
+    "source": "gemini-3-pro-image-preview"
+  },
+  "image_prompt": "A high-resolution, photo-realistic image of a maintenance manager in a modern industrial facility, wearing a hard hat and high-visibility vest. He is looking at a tablet showing a green \"Asset Health\" dashboard while standing in front of a clean, well-maintained automated production line. In the background, a technician is calmly performing a scheduled inspection, contrasting with the typical chaotic \"emergency\" repair scene. No text in the image.",
+  "markdown_body": "[See separate markdown file]",
+  "word_count": 994,
+  "link_count": 8
+}

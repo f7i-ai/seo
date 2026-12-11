@@ -1,0 +1,16 @@
+{
+  "meta_title": "Can Predictive Maintenance Detect Electrical Faults?",
+  "meta_description": "Yes, predictive maintenance detects electrical faults like insulation breakdown and loose connections using multi-modal sensors before catastrophic failure occurs.",
+  "title": "Can Predictive Maintenance Detect Electrical Faults?",
+  "keyword": "can predictive maintenance detect electrical faults",
+  "hero_image": {
+    "url": "",
+    "local_path": "generated_content/can-predictive-maintenance-detect-electrical-faults.png",
+    "alt": "Hero image for Can Predictive Maintenance Detect Electrical Faults?",
+    "source": "gemini-3-pro-image-preview"
+  },
+  "image_prompt": "A high-tech industrial electrical room. A maintenance technician in full PPE (arc flash suit) is holding a handheld thermal imaging camera and an ultrasonic probe toward a large, open electrical switchgear cabinet. The thermal camera screen shows a bright purple and yellow heat signature on a busbar connection. In the background, a small, unobtrusive wireless sensor is mounted to the side of the cabinet, indicating continuous monitoring. The lighting is professional and clean, emphasizing a modern, proactive maintenance environment.",
+  "markdown_body": "[See separate markdown file]",
+  "word_count": 1033,
+  "link_count": 4
+}
